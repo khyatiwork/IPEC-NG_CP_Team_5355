@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>☀️ SolarSmart</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Chart.js and jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <!-- App script -->
+  <script src="script.js" defer></script>
+</head>
+<body class="dark">
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">☀️ SolarSmart</div>
+      <nav class="nav">
+        <a href="#mapArea">Estimator</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="actions">
+        <button id="themeToggle" class="btn ghost" title="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="mapArea" class="map-area">
+      <aside class="control-panel">
+        <h3>Estimator Controls</h3>
+
+        <label>City
+          <select id="citySelect">
+            <option value="" disabled selected style="color: white;">Select city (for tariff)</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="generic">Generic (₹6/kWh)</option>
+          </select>
+        </label>
+
+        <label>Tilt (°)
+          <input id="tiltInput" type="number" min="0" max="45" value="15" />
+        </label>
+
+        <label>Azimuth (°)
+          <input id="azimuthInput" type="number" min="0" max="360" value="180" />
+        </label>
+
+        <div class="map-actions">
+          <button id="loadMapBtn" class="btn">Load Map</button>
+          <button id="toggle3DBtn" class="btn ghost">3D Preview</button>
+          <button id="resetBtn" class="btn ghost">Clear</button>
+        </div>
+
+        <div class="export-actions">
+          <button id="exportBtn" class="btn primary">Export CSV</button>
+          <button id="pdfBtn" class="btn primary">Export PDF</button>
+        </div>
+
+        <small class="muted">Tip: draw a polygon on the map to mark your roof.</small>
+
+        <hr/>
+        <button id="showIntro" class="btn ghost">Show Intro Popup</button>
+        <button id="startTour" class="btn ghost">Start Quick Tour</button>
+      </aside>
+
+      <div class="map-placeholder" id="mapAreaInner">
+        <div style="text-align:center;">
+          <p style="margin:0.2rem 0;">Map not loaded yet.</p>
+          <p class="muted" style="margin:0.2rem 0;">Click “Load Map” then paste your Google Maps API key.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- === Dashboard === -->
+    <section id="dashboard" class="section container">
+      <h2>📊 Dashboard Overview</h2>
+
+      <div class="summary-grid">
+        <div class="kpi-card"><div class="kpi-icon">📏</div><div class="kpi-value" id="kpiArea">—</div><div class="kpi-label">Area (m²)</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🔋</div><div class="kpi-value" id="kpiPanels">—</div><div class="kpi-label">Panels</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⚡</div><div class="kpi-value" id="kpiMonthly">—</div><div class="kpi-label">Monthly Energy (kWh)</div></div>
+        <div class="kpi-card"><div class="kpi-icon">💰</div><div class="kpi-value" id="kpiCost">—</div><div class="kpi-label">Installation Cost (₹)</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🌱</div><div class="kpi-value" id="kpiCO2">—</div><div class="kpi-label">CO₂ Saved / Yr (kg)</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⏳</div><div class="kpi-value" id="kpiPayback">—</div><div class="kpi-label">Payback (Years)</div></div>
+      </div>
+
+      <div class="charts-container">
+        <div class="chart-card"><h3>📈 Monthly Energy (kWh)</h3><canvas id="monthlyChart"></canvas></div>
+        <div class="chart-card"><h3>💹 Cumulative Savings (₹)</h3><canvas id="savingsChart"></canvas></div>
+      </div>
+
+      <div class="charts-container">
+        <div class="chart-card"><h3>🌍 Monthly CO₂ Savings (kg)</h3><canvas id="co2Chart"></canvas></div>
+        <div class="chart-card"><h3>⏱️ Payback Timeline (Months)</h3><canvas id="paybackChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- === About & Team === -->
+    <section id="about" class="section container">
+      <div class="card about-card">
+        <h2>About SolarSmart</h2>
+        <p>SolarSmart is a simple and intelligent tool that helps users evaluate their rooftop’s solar potential in seconds.
+Using Google Maps and accurate solar models, it calculates roof area, panel capacity, energy generation, CO₂ savings, and expected payback.
+
+Users can draw their rooftop, view instant insights, and download detailed PDF/CSV reports.
+Our aim is to make solar planning easy, accessible, and data-driven for everyone. SolarSmart — bringing clean energy decisions closer to every home.</p>
+      </div>
+
+      <!--- Meet Our Team 
+      <section id="team" class="team-section container" aria-labelledby="team-heading">
+        <div class="team-intro" style="text-align:center; margin-bottom: 2.2rem;">
+          <div class="badge">Our Team</div>
+          <h2 id="team-heading" class="team-title">Meet Our Team</h2>
+          <p class="team-sub">Passionate professionals dedicated to bringing sustainable solar energy solutions to life</p>
+        </div>
+
+        <div class="team-grid" role="list">
+           Card 1 
+          <article class="team-card highlight" role="listitem" tabindex="0" aria-label="Mayank Tyagi, Team Lead">
+            <div class="team-photo-wrap">
+              <img src="team-1.jpg" alt="Mayank Tyagi" class="team-photo"/>
+            </div>
+            <div class="team-body">
+              <div class="team-name">Mayank Tyagi</div>
+              <div class="team-role">Developer</div>
+            </div>
+          </article>
+
+           Card 2 
+          <article class="team-card" role="listitem" tabindex="0" aria-label="Vansh Chaudhary, Developer">
+            <div class="team-photo-wrap">
+              <img src="team-2.jpg" alt="Vansh Chaudhary" class="team-photo"/>
+            </div>
+            <div class="team-body">
+              <div class="team-name">Vansh Chaudhary</div>
+              <div class="team-role">Documentation</div>
+            </div>
+          </article>
+
+          Card 3 
+          <article class="team-card" role="listitem" tabindex="0" aria-label="Khyati Sharma, Designer">
+            <div class="team-photo-wrap">
+              <img src="team-3.jpg" alt="Khyati Sharma" class="team-photo"/>
+            </div>
+            <div class="team-body">
+              <div class="team-name">Khyati Sharma</div>
+              <div class="team-role">Team Lead</div>
+            </div>
+          </article>
+
+          Card 4 
+          <article class="team-card" role="listitem" tabindex="0" aria-label="Anushka Gautam, Analyst">
+            <div class="team-photo-wrap">
+              <img src="team-4.jpg" alt="Anushka Gautam" class="team-photo"/>
+            </div>
+            <div class="team-body">
+              <div class="team-name">Anushka Gautam</div>
+              <div class="team-role">Designer</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main> --->
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> SolarSmart — Estimates in ₹, kW, kWh, m²</div>
+  </footer>
+
+  <!-- Intro modal -->
+  <div id="introModal" class="modal">
+    <div class="modal-content">
+      <h2>Welcome to SolarSmart</h2>
+      <p>Draw your rooftop → Get system size → Get savings & payback → Export PDF Report.</p>
+      <div class="modal-actions">
+        <button id="modalClose" class="btn primary">Got it</button>
+        <button id="modalTour" class="btn ghost">Start Quick Tour</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D demo -->
+  <div id="demo3D" class="demo-3d">
+    <div class="panel-surface"></div>
+  </div>
+
+  <!-- Chatbot -->
+  <div id="chatBotButton">💬</div>
+
+  <div id="chatBotWindow">
+    <div id="chatHeader">
+      <div>Solar Assistant 🤖</div>
+      <button id="closeChat">✕</button>
+    </div>
+
+    <div id="chatMessages"></div>
+
+    <div id="chatInputContainer">
+      <input id="chatInput" placeholder="Ask something..." />
+      <button id="sendChat" class="btn primary">Send</button>
+    </div>
+  </div>
+
+</body>
+</html>
